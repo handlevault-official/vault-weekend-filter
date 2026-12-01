@@ -1,4 +1,4 @@
-# Vault — HandleVault
+# HandleVault
 
 ![Sesame Gray Mascot Vacation](./assets/sesame-vault-weekend.svg)
 
