@@ -13,9 +13,10 @@
   - **Ko-fi Cap & Split Payment:** When `$100` is the set maximum on **Ko-fi** (or when an amount exceeds the Ko-fi limit), **the payment method is split** (`$100` max on Ko-fi + remaining balance up to `$199` through a separate payment transaction or alternate payment method).
   - **No Refunds:** **No-refund policy** once paid.
 - **AI-Tool Style Quota, Unique IPs & No Global Site Lock:**
+  - Configured with a **99.99M per month** ceiling (`3,333,000`/day in a 30-day month, `3,225,484`/day rounded in a 31-day month, `3,571,071`/day rounded in a 28-day month, and `3,447,931`/day rounded in a 29-day month), resetting daily in `Asia/Manila` with **no forever lock**.
   - Works like an AI tool usage limit/lock—**the entire website does not lock**, and there is no "banned" or harsh lockout screen.
   - Shows only a **countdown timer** and **motif reset** (`Reset due in...`) that refreshes cleanly after an exit.
-  - Counts **unique IP addresses** with a **daily `1,000` reset** (`Asia/Manila`) and **no forever lock**—preventing a single person or IP from logging `1,000` times to lock everything out while other unique IPs remain unaffected.
+  - Counts **unique IP addresses** rather than letting a single person or IP spam to lock everything out while other unique IPs remain unaffected.
 - **Schedule (5 Days Use / 2 Days Reset):**
   - **Monday–Friday:** Active window for using and exploring the apps.
   - **Saturday–Sunday:** *Vacation* and *auto-filter* mode so the solo developer can rest and incoming requests are filtered (focused only on orientation, replies, and repairs).
