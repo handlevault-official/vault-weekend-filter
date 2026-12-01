@@ -1,3 +1,6 @@
+cd vault-schedule-auto-filter
+
+cat << 'EOF' > README.md
 # Vault — HandleVault
 
 ![Sesame Gray Mascot Vacation](./assets/sesame-vacation.svg)
@@ -20,4 +23,8 @@
   - **Monday–Friday:** Active window for using and exploring the apps.
   - **Saturday–Sunday:** *Vacation* and *auto-filter* mode so the solo developer can rest and incoming requests are filtered (focused only on orientation, replies, and repairs).
 - **Choice Protection:** Recorded user choices are locked with a hash fingerprint so any alteration is immediately detectable, while the developer retains full control to update the system.
-- 
+EOF
+
+git add README.md
+git commit -m "Update README with AI-tool quota style, unique IP daily reset, and countdown motif reset"
+git push -u origin main
