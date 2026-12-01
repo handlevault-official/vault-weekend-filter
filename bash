@@ -1,13 +1,8 @@
-unzip vault-schedule-auto-filter.zip
+unzip -o vault-schedule-auto-filter.zip
 cd vault-schedule-auto-filter
 
-# Halimbawa: i-edit ang config.json o src/schedule_filter.py sa editor mo
-# nano config.json
-
-git init
-git branch -M main
+git init -b main
 git add .
-git commit -m "Update Vault weekend filter, SHA-256 choice lock, and gitignore"
-
-git remote add origin https://github.com/handlevault-official/vault-weekend-filter.git
+git commit -m "Add Sesame gray vacation banner to README for handlevault-official"
+git remote add origin https://github.com/handlevault-official/vault-weekend-filter.git || git remote set-url origin https://github.com/handlevault-official/vault-weekend-filter.git
 git push -u origin main
