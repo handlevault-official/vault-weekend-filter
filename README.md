@@ -1,6 +1,6 @@
 # Vault — HandleVault
 
-![Sesame Gray Mascot Vacation](./assets/sesame-vacation.svg)
+![Sesame Gray Mascot Vacation](./assets/sesame-vault-weekend.svg)
 
 > **"Taking a vacation—please don't force it open."** — **Sesame** (the gray cat mascot of **Vault**) during **Saturday–Sunday** reset mode.
 
