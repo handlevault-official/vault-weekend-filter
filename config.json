@@ -1,5 +1,6 @@
 {
   "brand": "Vault",
+  "repository": "handlevault-official/vault-weekend-filter",
   "mascot": {
     "name": "Sesame",
     "color": "gray",
@@ -24,12 +25,29 @@
     "kofi_cap_usd": 100,
     "split_payment_above_kofi_cap": true,
     "daily_count_cap": 1000,
+    "unique_ip_count_cap": 1000,
+    "count_unique_ips_only": true,
+    "prevent_single_ip_1000_spam": true,
+    "lock_website_globally": false,
     "reset_frequency": "daily",
     "reset_timezone": "Asia/Manila",
     "permanent_lock_on_cap": false,
     "gross_ceiling_usd_monthly": 2000,
     "refund_policy": "no_refund",
     "archive_pov_on_cap": false
+  },
+  "usage_lock": {
+    "style": "ai_tool_quota_per_user_or_ip",
+    "website_remains_accessible": true,
+    "lock_applies_to_quota_exceeded_only": true
+  },
+  "reset_motif": {
+    "style": "countdown_and_motif_reset_only",
+    "show_countdown_timer": true,
+    "reset_due_label": "Reset due in",
+    "trigger_on_exit": "refresh_countdown_only",
+    "lock_entire_page": false,
+    "show_ban_or_lockout_message": false
   },
   "schedule": {
     "timezone": "Asia/Manila",
