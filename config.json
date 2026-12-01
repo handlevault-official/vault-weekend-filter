@@ -1,3 +1,6 @@
+cd vault-schedule-auto-filter
+
+cat << 'EOF' > config.json
 {
   "brand": "Vault",
   "repository": "handlevault-official/vault-weekend-filter",
@@ -105,3 +108,9 @@
     "external_tamper_detected_by_hash_mismatch": true
   }
 }
+EOF
+
+python3 -c 'import json; json.load(open("config.json")); print("config.json valid")'
+git add config.json
+git commit -m "Keep single updated config.json in repo"
+git push -u origin main
