@@ -24,6 +24,10 @@
     "allowed_max_usd": 199,
     "kofi_cap_usd": 100,
     "split_payment_above_kofi_cap": true,
+    "kofi_membership_continuous_access": true,
+    "kofi_server_refresh_mode": "continuous_with_server_refresh",
+    "non_member_uses_reset_timer": true,
+    "non_member_server_refresh_mode": "reset_timer_for_server_refresh",
     "monthly_ceiling_count": 99990000,
     "daily_equivalent_30d": 3333000,
     "daily_equivalent_31d_rounded": 3225484,
@@ -44,7 +48,8 @@
   "usage_lock": {
     "style": "ai_tool_quota_per_user_or_ip",
     "website_remains_accessible": true,
-    "lock_applies_to_quota_exceeded_only": true
+    "lock_applies_to_quota_exceeded_only": true,
+    "kofi_member_bypasses_quota_lock": true
   },
   "reset_motif": {
     "style": "countdown_and_motif_reset_only",
