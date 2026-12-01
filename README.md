@@ -1,17 +1,21 @@
-# Vault — Schedule & Auto-Filter Repo
 
-Solo-dev repository para sa **Vault** schedule (`5 days use / 2 days reset`), **Sabado–Linggo** vacation at auto-filter mode, at `1,000`-member cap tracking kasama ang gray mascot na si **Sesame**.
+# Vault — HandleVault
+
+![Sesame Gray Mascot Vacation](./assets/sesame-vacation.svg)
+
+> **"Taking a vacation—please don't force it open."** — **Sesame** (the gray cat mascot of **Vault**) during **Saturday–Sunday** reset mode.
 
 ## Core Rules
-- **Mascot:** **Sesame** (*gray* color, hindi brown).
-- **Identity:** Strictly digital apps/tools (`kuryente check` para sa Pinas, `digital letters`, `planner`, `RSVP`, `design + send`). **Hindi** co-op, investment, o guaranteed income scheme.
-- **Membership & Rules:** `$2/month`, `1,000`-member cap (`$2,000/month` gross ceiling), at **no-refund policy**.
-- **5-Day Use / 2-Day Reset Schedule:**
-  - **Lunes–Biyernes (5 days use):** Aktibo ang app exploration at utility use.
-  - **Sabado–Linggo (2 days reset):** Naka-vacation at auto-filter mode ang site para makapaghinga ang solo dev at masala ang mga papasok para sa `1,000`-member limit (nakalaan lang sa orientation, replies, at repairs).
-- **Archive Rule:** Kapag naabot ang `1,000` members, ia-archive ang POV.
-
-## Quick Run
-```bash
-python src/schedule_filter.py
-```
+- **Mascot:** **Sesame** — strictly **gray** (never brown), a reminder on weekends that the system is in rest/filter mode.
+- **What Vault Is:** Digital apps and utility tools only (**Kuryente Check** for the Philippines, **Digital Letters**, **Planner**, **RSVP**, and **Design + Send**). It is **not** an investment, co-op, or guaranteed income scheme.
+- **Pricing & Payment Limits:**
+  - **Minimum:** `$2` per month.
+  - **Allowed Maximum:** Up to `$199`.
+  - **Ko-fi Cap & Split Payment:** When `$100` is the set maximum on **Ko-fi** (or when an amount exceeds the Ko-fi limit), **the payment method is split** (`$100` max on Ko-fi + remaining balance up to `$199` through a separate payment transaction or alternate payment method).
+  - **Member Cap & No Refunds:** Capped at `1,000` members (`$2,000`/month gross ceiling at the `$2` base rate), with a **no-refund policy** once paid.
+- **Schedule (5 Days Use / 2 Days Reset):**
+  - **Monday–Friday:** Active window for using and exploring the apps.
+  - **Saturday–Sunday:** *Vacation* and *auto-filter* mode so the solo developer can rest and incoming requests are filtered (focused only on orientation, replies, and repairs).
+- **Choice Protection:** Recorded user choices are locked with a hash fingerprint so any alteration is immediately detectable, while the developer retains full control to update the system.
+- **Capacity Rule:** Once the `1,000`-member cap is reached, the recruitment view is archived.
+- 
