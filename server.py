@@ -59,6 +59,7 @@ def record_ip_event(
     config: dict,
     now: datetime | None = None,
     exited_session: bool = False,
+    is_kofi_member: bool = False,
 ) -> dict:
     mem_cfg = config.get("membership", {})
     daily_cap = mem_cfg.get(
@@ -74,11 +75,15 @@ def record_ip_event(
         seen_unique_ips.add(clean_ip)
 
     unique_count = len(seen_unique_ips)
-    quota_exceeded = count_unique_only and (unique_count > daily_cap)
+    quota_exceeded = (not is_kofi_member) and count_unique_only and (unique_count > daily_cap)
     countdown = compute_reset_countdown(config, now=now, exited_session=exited_session)
 
     return {
         "ip": clean_ip,
+        "is_kofi_member": is_kofi_member,
+        "access_mode": (
+            "CONTINUOUS_KO_FI_REFRESH" if is_kofi_member else "AI_TOOL_QUOTA_WITH_RESET_TIMER"
+        ),
         "counted_as_unique_ip": is_new_unique_ip if count_unique_only else bool(clean_ip),
         "unique_ip_count_today": unique_count,
         "daily_unique_ip_cap": daily_cap,
@@ -88,9 +93,48 @@ def record_ip_event(
         "website_remains_accessible": True,
         "quota_exceeded_for_new_unique_ip": quota_exceeded,
         "status_notice": (
-            "QUOTA_NOTICE_COUNTDOWN_ONLY" if quota_exceeded else "OK_NO_LOCK"
+            "CONTINUOUS_ACCESS_NO_LOCK"
+            if is_kofi_member
+            else ("QUOTA_NOTICE_COUNTDOWN_ONLY" if quota_exceeded else "OK_NO_LOCK")
         ),
         "reset_motif": countdown,
+    }
+
+
+def evaluate_access_mode(
+    ip_address: str,
+    is_kofi_member: bool,
+    seen_unique_ips: set[str],
+    config: dict,
+    now: datetime | None = None,
+    exited_session: bool = False,
+) -> dict:
+    event = record_ip_event(
+        seen_unique_ips=seen_unique_ips,
+        ip_address=ip_address,
+        config=config,
+        now=now,
+        exited_session=exited_session,
+        is_kofi_member=is_kofi_member,
+    )
+    countdown = event["reset_motif"]
+
+    if is_kofi_member:
+        return {
+            **event,
+            "continuous_access": True,
+            "server_refresh_mode": "continuous_with_server_refresh",
+            "note": "Tuloy-tuloy na paggamit at server refresh para sa Ko-fi member; walang global site lock.",
+        }
+
+    return {
+        **event,
+        "continuous_access": False,
+        "server_refresh_mode": "reset_timer_for_server_refresh",
+        "note": (
+            f"May {countdown['motif_text']} para sa server/session refresh; "
+            "puwedeng mag-Ko-fi membership para sa tuloy-tuloy na paggamit."
+        ),
     }
 
 
@@ -125,6 +169,7 @@ def evaluate_lead(
     config: dict,
     unique_ip_count_today: int = 0,
     exited_session: bool = False,
+    is_kofi_member: bool = False,
 ) -> dict:
     text = (lead_text or "").lower()
     mem_cfg = config.get("membership", {})
@@ -163,11 +208,12 @@ def evaluate_lead(
     else:
         tier = "LOW_SIGNAL_HOLD"
 
-    quota_note = (
-        "Daily unique IP cap reached; showing countdown motif reset only without page lock."
-        if unique_ip_count_today > daily_cap
-        else "Within daily unique IP quota; no global lock."
-    )
+    if is_kofi_member:
+        quota_note = "Ko-fi member continuous access active; no global lock."
+    elif unique_ip_count_today > daily_cap:
+        quota_note = "Daily unique IP cap reached; showing countdown motif reset only without page lock."
+    else:
+        quota_note = "Within daily unique IP quota with reset timer for refresh; no global lock."
 
     return {
         "status": "KEPT",
@@ -176,7 +222,8 @@ def evaluate_lead(
         "high_intent_matches": high_hits,
         "low_intent_matches": low_hits,
         "explored_app": explored_app,
-        "unique_ip_count_today": unique_ip_count_today,
+        "is_kofi_member": is_kofi_member,
+        "unique_ip_count_today": unique_count_today if not isinstance(unique_ip_count_today, set) else len(unique_ip_count_today),
         "daily_unique_ip_cap": daily_cap,
         "quota_note": quota_note,
         "lock_website_globally": False,
@@ -192,30 +239,41 @@ if __name__ == "__main__":
     print(json.dumps(get_day_mode(cfg), indent=2, ensure_ascii=False))
 
     sample_ips: set[str] = set()
-    print("\n=== SAMPLE UNIQUE IP & MOTIF RESET CHECK ===")
-    for ip, exited in [("203.177.1.10", False), ("203.177.1.10", True), ("112.198.4.22", True)]:
-        ip_res = record_ip_event(sample_ips, ip, cfg, exited_session=exited)
+    print("\n=== SAMPLE UNIQUE IP, KO-FI ACCESS & MOTIF RESET CHECK ===")
+    for ip, exited, is_member in [
+        ("203.177.1.10", False, False),
+        ("203.177.1.10", True, False),
+        ("112.198.4.22", True, True),
+    ]:
+        ip_res = evaluate_access_mode(
+            ip_address=ip,
+            is_kofi_member=is_member,
+            seen_unique_ips=sample_ips,
+            config=cfg,
+            exited_session=exited,
+        )
         print(json.dumps(ip_res, indent=2, ensure_ascii=False))
 
     sample_leads = [
-        ("Gusto ko i-try kuryente check at digital letters, tipid sa life", True),
-        ("Paano kumita ng easy money o guaranteed income sa co-op?", False),
-        ("Gusto lang ng convenience sa planner at rsvp", True),
+        ("Gusto ko i-try kuryente check at digital letters, tipid sa life", True, False),
+        ("Paano kumita ng easy money o guaranteed income sa co-op?", False, False),
+        ("Gusto lang ng convenience sa planner at rsvp", True, True),
     ]
 
     print("\n=== SAMPLE AUTO-FILTER RESULTS ===")
-    for text, explored in sample_leads:
+    for text, explored, is_member in sample_leads:
         res = evaluate_lead(
             text,
             explored,
             config=cfg,
             unique_ip_count_today=len(sample_ips),
             exited_session=True,
+            is_kofi_member=is_member,
         )
         print(json.dumps({"input": text, **res}, indent=2, ensure_ascii=False))
 EOF
 
 python3 server.py
 git add server.py
-git commit -m "Update server.py with unique IP tracking, 99.99M daily cap, and countdown motif reset"
+git commit -m "Update server.py with Ko-fi continuous refresh mode, reset timer, and unique IP quota"
 git push -u origin main
