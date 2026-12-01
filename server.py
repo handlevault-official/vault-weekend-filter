@@ -16,6 +16,32 @@ def compute_choice_hash(choice_payload: str) -> str:
     return hashlib.sha256(choice_payload.encode("utf-8")).hexdigest()
 
 
+def compute_hourly_rate_usd(
+    active_members: int,
+    config: dict,
+    hours_per_month: float | None = None,
+) -> dict:
+    mem_cfg = config.get("membership", {})
+    price_usd = float(mem_cfg.get("price_usd_monthly", 2))
+    basis_hours = float(
+        hours_per_month
+        if hours_per_month is not None
+        else mem_cfg.get("hours_per_month", 160)
+    )
+    gross_monthly_usd = max(0, int(active_members)) * price_usd
+    hourly_rate_usd = round(gross_monthly_usd / basis_hours, 6) if basis_hours > 0 else 0.0
+    per_member_hourly_usd = round(price_usd / basis_hours, 6) if basis_hours > 0 else 0.0
+
+    return {
+        "active_members": max(0, int(active_members)),
+        "monthly_price_usd": price_usd,
+        "gross_monthly_usd": gross_monthly_usd,
+        "hours_per_month": basis_hours,
+        "per_member_hourly_usd": per_member_hourly_usd,
+        "hourly_rate_usd": hourly_rate_usd,
+    }
+
+
 def compute_reset_countdown(
     config: dict,
     now: datetime | None = None,
@@ -60,6 +86,7 @@ def record_ip_event(
     now: datetime | None = None,
     exited_session: bool = False,
     is_kofi_member: bool = False,
+    hours_per_month: float | None = None,
 ) -> dict:
     mem_cfg = config.get("membership", {})
     daily_cap = mem_cfg.get(
@@ -77,6 +104,11 @@ def record_ip_event(
     unique_count = len(seen_unique_ips)
     quota_exceeded = (not is_kofi_member) and count_unique_only and (unique_count > daily_cap)
     countdown = compute_reset_countdown(config, now=now, exited_session=exited_session)
+    basis_hours = float(
+        hours_per_month
+        if hours_per_month is not None
+        else mem_cfg.get("hours_per_month", 160)
+    )
 
     return {
         "ip": clean_ip,
@@ -88,6 +120,8 @@ def record_ip_event(
         "unique_ip_count_today": unique_count,
         "daily_unique_ip_cap": daily_cap,
         "monthly_ceiling": mem_cfg.get("monthly_ceiling_count", 99990000),
+        "hours_per_month": basis_hours,
+        "per_member_hourly_usd": compute_hourly_rate_usd(1, config, basis_hours)["per_member_hourly_usd"],
         "lock_website_globally": False,
         "permanent_lock_on_cap": False,
         "website_remains_accessible": True,
@@ -108,6 +142,7 @@ def evaluate_access_mode(
     config: dict,
     now: datetime | None = None,
     exited_session: bool = False,
+    hours_per_month: float | None = None,
 ) -> dict:
     event = record_ip_event(
         seen_unique_ips=seen_unique_ips,
@@ -116,6 +151,7 @@ def evaluate_access_mode(
         now=now,
         exited_session=exited_session,
         is_kofi_member=is_kofi_member,
+        hours_per_month=hours_per_month,
     )
     countdown = event["reset_motif"]
 
@@ -143,12 +179,14 @@ def get_day_mode(config: dict, now: datetime | None = None) -> dict:
     current = now.astimezone(tz) if now else datetime.now(tz)
     day_name = current.strftime("%A")
     is_weekend = day_name in config["schedule"]["vacation_and_filter_days"]
+    hours_per_month = float(config.get("membership", {}).get("hours_per_month", 160))
 
     return {
         "timestamp_manila": current.isoformat(),
         "day": day_name,
         "mascot": config.get("mascot", {}).get("name", "Sesame"),
         "mascot_color": config.get("mascot", {}).get("color", "gray"),
+        "hours_per_month": hours_per_month,
         "mode": (
             "VACATION_AND_AUTO_FILTER (2-Day Reset)"
             if is_weekend
@@ -223,7 +261,11 @@ def evaluate_lead(
         "low_intent_matches": low_hits,
         "explored_app": explored_app,
         "is_kofi_member": is_kofi_member,
-        "unique_ip_count_today": unique_count_today if not isinstance(unique_ip_count_today, set) else len(unique_ip_count_today),
+        "unique_ip_count_today": (
+            unique_ip_count_today
+            if not isinstance(unique_ip_count_today, set)
+            else len(unique_ip_count_today)
+        ),
         "daily_unique_ip_cap": daily_cap,
         "quota_note": quota_note,
         "lock_website_globally": False,
@@ -237,6 +279,9 @@ if __name__ == "__main__":
     cfg = load_config()
     print("=== VAULT SCHEDULE & AUTO-FILTER STATUS ===")
     print(json.dumps(get_day_mode(cfg), indent=2, ensure_ascii=False))
+
+    print("\n=== SAMPLE HOURLY RATE ($2/MEMBER BASIS) ===")
+    print(json.dumps(compute_hourly_rate_usd(active_members=1000, config=cfg), indent=2, ensure_ascii=False))
 
     sample_ips: set[str] = set()
     print("\n=== SAMPLE UNIQUE IP, KO-FI ACCESS & MOTIF RESET CHECK ===")
@@ -275,5 +320,6 @@ EOF
 
 python3 server.py
 git add server.py
-git commit -m "Update server.py with Ko-fi continuous refresh mode, reset timer, and unique IP quota"
+git commit -m "Add per-hour rate computation and hours_per_month support to server.py"
 git push -u origin main
+    
